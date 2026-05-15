@@ -1,10 +1,11 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 export default function LoginPage() {
-  const [id, setId] = useState("");
-  const [pin, setPin] = useState("");
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const router = useRouter();
@@ -17,7 +18,7 @@ export default function LoginPage() {
       const res = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id, pin }),
+        body: JSON.stringify({ username, password }),
       });
       const data = await res.json();
       if (!res.ok) { setError(data.error ?? "ログインに失敗しました"); return; }
@@ -34,16 +35,16 @@ export default function LoginPage() {
         <p className="text-center text-gray-500 text-sm mb-6">授業ポイントシステム</p>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">学生ID</label>
-            <input type="text" value={id} onChange={(e) => setId(e.target.value)}
+            <label className="block text-sm font-medium text-gray-700 mb-1">ユーザーネーム</label>
+            <input type="text" value={username} onChange={(e) => setUsername(e.target.value)}
               className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-400"
-              placeholder="student01" required />
+              placeholder="username" autoComplete="username" required />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">PIN</label>
-            <input type="password" value={pin} onChange={(e) => setPin(e.target.value)}
+            <label className="block text-sm font-medium text-gray-700 mb-1">パスワード</label>
+            <input type="password" value={password} onChange={(e) => setPassword(e.target.value)}
               className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-400"
-              placeholder="••••••" required />
+              placeholder="••••••" autoComplete="current-password" required />
           </div>
           {error && <p className="text-red-500 text-sm">{error}</p>}
           <button type="submit" disabled={loading}
@@ -51,6 +52,12 @@ export default function LoginPage() {
             {loading ? "ログイン中..." : "ログイン"}
           </button>
         </form>
+        <p className="text-center text-sm text-gray-500 mt-4">
+          初めての方は{" "}
+          <Link href="/register" className="text-indigo-600 hover:underline font-medium">
+            こちらで登録
+          </Link>
+        </p>
       </div>
     </div>
   );

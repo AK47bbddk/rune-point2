@@ -47,6 +47,8 @@ enum RedemptionStatus {
 
 model User {
   id          String   @id @default(cuid())
+  username    String?  @unique
+  studentId   String?
   displayName String
   pinHash     String
   role        Role     @default(STUDENT)

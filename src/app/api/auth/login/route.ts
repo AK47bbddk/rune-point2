@@ -1,17 +1,21 @@
-﻿import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getSession } from "@/lib/session";
 import bcrypt from "bcryptjs";
 
 export async function POST(req: NextRequest) {
-  const { id, pin } = await req.json();
-  if (!id || !pin) {
-    return NextResponse.json({ error: "IDとPINを入力してください" }, { status: 400 });
+  const { username, password } = await req.json();
+  if (!username || !password) {
+    return NextResponse.json({ error: "ユーザーネームとパスワードを入力してください" }, { status: 400 });
   }
 
-  const user = await db.user.findUnique({ where: { id } });
-  if (!user || !(await bcrypt.compare(String(pin), user.pinHash))) {
-    return NextResponse.json({ error: "IDまたはPINが正しくありません" }, { status: 401 });
+  // username フィールドで検索、なければ id フィールドで検索（講師対応）
+  const user =
+    (await db.user.findUnique({ where: { username } })) ??
+    (await db.user.findUnique({ where: { id: username } }));
+
+  if (!user || !(await bcrypt.compare(String(password), user.pinHash))) {
+    return NextResponse.json({ error: "ユーザーネームまたはパスワードが正しくありません" }, { status: 401 });
   }
 
   const session = await getSession();
