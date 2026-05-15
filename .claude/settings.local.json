@@ -1,0 +1,13 @@
+﻿{
+  "permissions": {
+    "allow": [
+      "PowerShell(npm --version)",
+      "PowerShell(node --version)",
+      "PowerShell(npx --version)"
+    ]
+  },
+  "env": {
+    "ECC_GATEGUARD": "off",
+    "ECC_DISABLED_HOOKS": "pre:edit-write:gateguard-fact-force"
+  }
+}

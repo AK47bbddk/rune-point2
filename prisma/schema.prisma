@@ -1,0 +1,162 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  STUDENT
+  INSTRUCTOR
+}
+
+enum PointReason {
+  ATTENDANCE
+  BONUS
+  BET_PLACED
+  BET_PAYOUT
+  BET_REFUND
+  PRIZE_REDEEM
+  ADJUST
+}
+
+enum BetOption {
+  A
+  B
+}
+
+enum BettingStatus {
+  OPEN
+  LOCKED
+  SETTLED
+  CANCELED
+}
+
+enum WinningOption {
+  A
+  B
+  VOID
+}
+
+enum RedemptionStatus {
+  PENDING
+  DELIVERED
+  CANCELED
+}
+
+model User {
+  id          String   @id @default(cuid())
+  displayName String
+  pinHash     String
+  role        Role     @default(STUDENT)
+  points      Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  attendanceRecords AttendanceRecord[]
+  pointTransactions PointTransaction[]
+  bets              Bet[]
+  redemptions       PrizeRedemption[]  @relation("UserRedemptions")
+  deliveredItems    PrizeRedemption[]  @relation("DeliveredBy")
+  grantedPoints     PointTransaction[] @relation("PointsGrantedBy")
+  classSessions     ClassSession[]
+  bettingEvents     BettingEvent[]
+}
+
+model ClassSession {
+  id             String   @id @default(cuid())
+  name           String
+  attendanceOpen Boolean  @default(false)
+  instructorId   String
+  createdAt      DateTime @default(now())
+
+  instructor        User               @relation(fields: [instructorId], references: [id])
+  attendanceRecords AttendanceRecord[]
+  bettingEvents     BettingEvent[]
+}
+
+model AttendanceRecord {
+  id         String   @id @default(cuid())
+  sessionId  String
+  userId     String
+  recordedAt DateTime @default(now())
+
+  session ClassSession @relation(fields: [sessionId], references: [id])
+  user    User         @relation(fields: [userId], references: [id])
+
+  @@unique([sessionId, userId])
+}
+
+model PointTransaction {
+  id        String      @id @default(cuid())
+  userId    String
+  delta     Int
+  reason    PointReason
+  refId     String?
+  byUserId  String?
+  createdAt DateTime    @default(now())
+
+  user   User  @relation(fields: [userId], references: [id])
+  byUser User? @relation("PointsGrantedBy", fields: [byUserId], references: [id])
+}
+
+model BettingEvent {
+  id            String         @id @default(cuid())
+  sessionId     String?
+  title         String
+  description   String?
+  optionALabel  String
+  optionBLabel  String
+  status        BettingStatus  @default(OPEN)
+  winningOption WinningOption?
+  createdAt     DateTime       @default(now())
+  lockedAt      DateTime?
+  settledAt     DateTime?
+  instructorId  String
+
+  session    ClassSession? @relation(fields: [sessionId], references: [id])
+  instructor User          @relation(fields: [instructorId], references: [id])
+  bets       Bet[]
+}
+
+model Bet {
+  id        String    @id @default(cuid())
+  eventId   String
+  userId    String
+  option    BetOption
+  amount    Int
+  payout    Int       @default(0)
+  createdAt DateTime  @default(now())
+
+  event BettingEvent @relation(fields: [eventId], references: [id])
+  user  User         @relation(fields: [userId], references: [id])
+
+  @@unique([eventId, userId])
+  @@index([eventId, option])
+}
+
+model Prize {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  cost        Int
+  stock       Int      @default(0)
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  redemptions PrizeRedemption[]
+}
+
+model PrizeRedemption {
+  id                String           @id @default(cuid())
+  prizeId           String
+  userId            String
+  status            RedemptionStatus @default(PENDING)
+  requestedAt       DateTime         @default(now())
+  deliveredAt       DateTime?
+  deliveredByUserId String?
+
+  prize           Prize  @relation(fields: [prizeId], references: [id])
+  user            User   @relation("UserRedemptions", fields: [userId], references: [id])
+  deliveredByUser User?  @relation("DeliveredBy", fields: [deliveredByUserId], references: [id])
+}
