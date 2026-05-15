@@ -33,7 +33,6 @@ export default function RegisterPage() {
       });
       const data = await res.json();
       if (!res.ok) { setError(data.error ?? "登録に失敗しました"); return; }
-      // 登録 + 自動ログイン済み → そのままダッシュボードへ
       router.push("/dashboard");
     } finally {
       setLoading(false);
@@ -49,11 +48,11 @@ export default function RegisterPage() {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              学籍番号 <span className="text-gray-400 font-normal">（任意）</span>
+              学籍番号 <span className="text-red-400">*</span>
             </label>
             <input type="text" value={form.studentId} onChange={(e) => update("studentId", e.target.value)}
               className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-400"
-              placeholder="例: 2024001" />
+              placeholder="例: 2024001" required />
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">

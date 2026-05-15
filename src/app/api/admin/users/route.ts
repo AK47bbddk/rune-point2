@@ -9,7 +9,7 @@ export async function GET() {
 
   const users = await db.user.findMany({
     where: { role: "STUDENT" },
-    select: { id: true, displayName: true, points: true, createdAt: true },
+    select: { id: true, studentId: true, displayName: true, username: true, points: true, createdAt: true },
     orderBy: { displayName: "asc" },
   });
   return NextResponse.json(users);

@@ -3,7 +3,7 @@ import { useState } from "react";
 import useSWR from "swr";
 
 const fetcher = (url: string) => fetch(url).then((r) => r.json());
-interface User { id: string; displayName: string; points: number; }
+interface User { id: string; studentId: string | null; displayName: string; username: string | null; points: number; }
 
 export default function UsersPage() {
   const { data: users, mutate } = useSWR<User[]>("/api/admin/users", fetcher);
@@ -41,8 +41,10 @@ export default function UsersPage() {
   return (
     <div className="space-y-6">
       <h1 className="text-xl font-bold">👥 学生管理</h1>
+
+      {/* 講師による手動追加フォーム */}
       <div className="bg-white rounded-xl p-4 border shadow-sm space-y-3">
-        <h2 className="font-semibold">学生を追加</h2>
+        <h2 className="font-semibold">学生を手動追加（講師用）</h2>
         <div className="grid grid-cols-3 gap-2">
           {(["id", "displayName", "pin"] as const).map((key) => (
             <input key={key} value={form[key]}
@@ -57,14 +59,17 @@ export default function UsersPage() {
           追加
         </button>
       </div>
-      <div className="bg-white rounded-xl border shadow-sm overflow-hidden">
+
+      {/* 学生一覧テーブル */}
+      <div className="bg-white rounded-xl border shadow-sm overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="bg-gray-50 border-b">
             <tr>
-              <th className="px-4 py-3 text-left font-medium text-gray-600">ID</th>
-              <th className="px-4 py-3 text-left font-medium text-gray-600">名前</th>
-              <th className="px-4 py-3 text-right font-medium text-gray-600">ポイント</th>
-              <th className="px-4 py-3 text-center font-medium text-gray-600">ポイント付与</th>
+              <th className="px-3 py-3 text-left font-medium text-gray-600">学籍番号</th>
+              <th className="px-3 py-3 text-left font-medium text-gray-600">本名</th>
+              <th className="px-3 py-3 text-left font-medium text-gray-600">ユーザーネーム</th>
+              <th className="px-3 py-3 text-right font-medium text-gray-600">ポイント</th>
+              <th className="px-3 py-3 text-center font-medium text-gray-600">ポイント付与</th>
             </tr>
           </thead>
           <tbody className="divide-y">
@@ -72,10 +77,11 @@ export default function UsersPage() {
               const bs = bonusState[u.id];
               return (
                 <tr key={u.id} className="hover:bg-gray-50">
-                  <td className="px-4 py-3 font-mono text-xs text-gray-500">{u.id}</td>
-                  <td className="px-4 py-3 font-medium">{u.displayName}</td>
-                  <td className="px-4 py-3 text-right font-bold text-amber-600">{u.points.toLocaleString()}</td>
-                  <td className="px-4 py-3">
+                  <td className="px-3 py-3 text-gray-500 text-xs">{u.studentId ?? "—"}</td>
+                  <td className="px-3 py-3 font-medium">{u.displayName}</td>
+                  <td className="px-3 py-3 text-gray-500">{u.username ?? "—"}</td>
+                  <td className="px-3 py-3 text-right font-bold text-amber-600">{u.points.toLocaleString()}</td>
+                  <td className="px-3 py-3">
                     <div className="flex items-center justify-center gap-2">
                       <input type="number" value={bs?.delta ?? ""}
                         onChange={(e) => setBonusState((prev) => ({ ...prev, [u.id]: { delta: e.target.value, msg: "" } }))}
