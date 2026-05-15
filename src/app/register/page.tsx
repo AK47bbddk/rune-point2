@@ -33,7 +33,8 @@ export default function RegisterPage() {
       });
       const data = await res.json();
       if (!res.ok) { setError(data.error ?? "登録に失敗しました"); return; }
-      router.push("/login?registered=1");
+      // 登録 + 自動ログイン済み → そのままダッシュボードへ
+      router.push("/dashboard");
     } finally {
       setLoading(false);
     }
@@ -43,7 +44,8 @@ export default function RegisterPage() {
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-50 to-purple-50 py-8">
       <div className="bg-white rounded-2xl shadow-lg p-8 w-full max-w-sm">
         <h1 className="text-2xl font-bold text-center mb-2 text-indigo-700">🎯 RunePoint</h1>
-        <p className="text-center text-gray-500 text-sm mb-6">新規登録</p>
+        <p className="text-center text-gray-500 text-sm mb-1">新規登録</p>
+        <p className="text-center text-xs text-indigo-500 mb-6">✨ 登録ボーナス 500pt プレゼント！</p>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -89,7 +91,7 @@ export default function RegisterPage() {
           {error && <p className="text-red-500 text-sm">{error}</p>}
           <button type="submit" disabled={loading}
             className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 rounded-lg disabled:opacity-50 transition">
-            {loading ? "登録中..." : "登録する"}
+            {loading ? "登録中..." : "登録してはじめる"}
           </button>
         </form>
         <p className="text-center text-sm text-gray-500 mt-4">
